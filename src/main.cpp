@@ -9,8 +9,12 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
     *appstate = game;
     if (SDL_Init(SDL_INIT_VIDEO) < 0) return SDL_APP_FAILURE;
 
-    game->window = SDL_CreateWindow("The Legend of Zelda", 1024, 600, SDL_WINDOW_ALWAYS_ON_TOP | SDL_WINDOW_RESIZABLE);
+    game->window = SDL_CreateWindow("The Legend of Zelda", MAX_WIDTH, MAX_HEIGHT, SDL_WINDOW_RESIZABLE);
     game->renderer = SDL_CreateRenderer(game->window, NULL);
+
+    game->title = IMG_LoadTexture(game->renderer, "../assets/title.png"); // temporary title screen
+
+    SDL_SetRenderLogicalPresentation(game->renderer, MAX_WIDTH, MAX_HEIGHT, SDL_LOGICAL_PRESENTATION_STRETCH);
 
     return SDL_APP_CONTINUE;
 }
@@ -21,12 +25,22 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
     switch(event->type) {
         case SDL_EVENT_QUIT:
             return SDL_APP_SUCCESS;
+        case SDL_EVENT_KEY_DOWN:
+            switch (event->key.key) {
+                case SDLK_RETURN:
+                    if (game->state == TITLE) {
+                        game->state = PLAY;
+                        game->loadMap("LakesideCave");
+                    }
+                    break;
+            }
     }
     return SDL_APP_CONTINUE;
 }
 
 SDL_AppResult SDL_AppIterate(void *appstate) {
     auto* game = static_cast<Game*>(appstate);
+    game->render();
     return SDL_APP_CONTINUE;
 }
 
