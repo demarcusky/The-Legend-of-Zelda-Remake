@@ -4,15 +4,23 @@ enum Direction {UP, DOWN, LEFT, RIGHT};
 
 class Player {
 public:
-    Player();
+    SDL_Texture *tex;
+
+    int getPosX() {
+        return pos.x;
+    }
+
+    int getPosY() {
+        return pos.y;
+    }
 
     void move(Direction dir) {
         switch (dir) {
             case UP:
-                pos.y++;
+                pos.y--;
                 break;
             case DOWN:
-                pos.y--;
+                pos.y++;
                 break;
             case LEFT:
                 pos.x--;
@@ -22,8 +30,10 @@ public:
                 break;
         }
     }
+
+    // void attack();
 private:
-    SDL_FPoint pos = {4, -6};
+    SDL_FPoint pos = {4, 6};
     // inventory
     // hearts
     // magic

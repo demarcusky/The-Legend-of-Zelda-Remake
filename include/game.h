@@ -5,6 +5,7 @@
 #include <SDL3_image/SDL_image.h>
 #include <nlohmann/json.hpp>
 #include <fstream>
+#include <player.h>
 
 #define MAX_WIDTH 1024
 #define MAX_HEIGHT 704
@@ -23,13 +24,18 @@ struct Game {
     SDL_Renderer* renderer;
 
     State state = TITLE;
-    SDL_FPoint camera = {0, 0};
+
+    SDL_FPoint camera = {4, 6};
 
     SDL_Texture *title;
 
-    void loadMap(std::string map);
-    void render();
-    void cleanUp();
     Map *currMap;
     void renderMap();
+    void loadMap(std::string map);
+
+    Player player;
+    void renderPlayer();
+
+    void render();
+    void cleanUp();
 };

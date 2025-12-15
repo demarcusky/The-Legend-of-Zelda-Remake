@@ -9,12 +9,16 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
     *appstate = game;
     if (SDL_Init(SDL_INIT_VIDEO) < 0) return SDL_APP_FAILURE;
 
-    game->window = SDL_CreateWindow("The Legend of Zelda", MAX_WIDTH, MAX_HEIGHT, SDL_WINDOW_RESIZABLE);
+    game->window = SDL_CreateWindow("The Legend of Zelda", MAX_WIDTH, MAX_HEIGHT, 0);
     game->renderer = SDL_CreateRenderer(game->window, NULL);
 
     game->title = IMG_LoadTexture(game->renderer, "../assets/title.png"); // temporary title screen
 
-    SDL_SetRenderLogicalPresentation(game->renderer, MAX_WIDTH, MAX_HEIGHT, SDL_LOGICAL_PRESENTATION_STRETCH);
+    SDL_Surface* s = IMG_Load("../assets/hero/hero.png");
+    game->player.tex = SDL_CreateTextureFromSurface(game->renderer, s);
+    SDL_DestroySurface(s);
+
+    SDL_SetRenderLogicalPresentation(game->renderer, MAX_WIDTH, MAX_HEIGHT, SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
 
     return SDL_APP_CONTINUE;
 }
@@ -32,6 +36,18 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
                         game->state = PLAY;
                         game->loadMap("LakesideCave");
                     }
+                    break;
+                case SDLK_W:
+                    game->player.move(UP); // gotta change it to button hold instead of press
+                    break;
+                case SDLK_A:
+                    game->player.move(LEFT);
+                    break;
+                case SDLK_S:
+                    game->player.move(DOWN);
+                    break;
+                case SDLK_D:
+                    game->player.move(RIGHT);
                     break;
             }
     }

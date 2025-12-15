@@ -26,8 +26,8 @@ void Game::renderMap() {
     int endX = std::min(static_cast<int>(currMap->tileMap[0].size()), static_cast<int>(std::ceil(viewportRight / 64.0f)) + 1);
     int endY = std::min(static_cast<int>(currMap->tileMap.size()), static_cast<int>(std::ceil(viewportBottom / 64.0f)) + 1);
 
-    for (int y = 0; y < currMap->tileMap.size(); ++y) {
-        for (int x = 0; x < currMap->tileMap[y].size(); ++x) {
+    for (int y = startY; y < endY; ++y) {
+        for (int x = startX; x < endX; ++x) {
             SDL_FRect srcrect = {
                 (static_cast<float>(currMap->tileMap[y][x]) * 16),
                 0,
@@ -48,6 +48,27 @@ void Game::renderMap() {
     }
 }
 
+void Game::renderPlayer() {
+    float screenX = player.getPosX() - camera.x;
+    float screenY = player.getPosY() - camera.y;
+    
+    if (screenX + 64 < 0 || screenY + 64 < 0 || screenX > 1024 || screenY > 626) return;
+    
+    // implement animation based on key press
+    SDL_FRect srcrect = {
+        0,
+        0,
+        16, 16
+    };
+    SDL_FRect dstrect = {
+        static_cast<float>(player.getPosX() * 64),
+        static_cast<float>(player.getPosY() * 64),
+        64, 64
+    };
+    
+    SDL_RenderTexture(renderer, player.tex, &srcrect, &dstrect);
+}
+
 void Game::render() {
     SDL_RenderClear(renderer);
     switch (state) {
@@ -56,7 +77,7 @@ void Game::render() {
             break;
         case PLAY:
             renderMap();
-            // renderPlayer();
+            renderPlayer();
             break;
     }
     SDL_RenderPresent(renderer);
@@ -65,6 +86,7 @@ void Game::render() {
 void Game::cleanUp() {
     SDL_DestroyTexture(title);
     SDL_DestroyTexture(currMap->tex);
+    SDL_DestroyTexture(player.tex);
     delete currMap;
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
