@@ -1,4 +1,13 @@
-#include <game.h>
+#include "game.hpp"
+#include "entity/oldman.hpp"
+
+Entity *Game::loadEntity(std::string name, SDL_FPoint pos) {
+    if (name == "OldMan") {
+        return new OldMan(IMG_LoadTexture(renderer, "../assets/characters/oldman.png"), pos);
+    }
+    return nullptr;
+    // TODO: ADD MORE
+}
 
 void Game::loadMap(std::string map) {
     SDL_Texture *tex = IMG_LoadTexture(renderer, ("../assets/maps/" + map + ".png").c_str());
@@ -9,10 +18,24 @@ void Game::loadMap(std::string map) {
 
     std::ifstream f(("../assets/maps/" + map + ".json").c_str());
     auto j = nlohmann::json::parse(f);
-    std::vector<std::vector<int>> tileMap = j.get<std::vector<std::vector<int>>>();
     f.close();
 
-    currMap = new Map{tex, tileMap};
+    currMap = new Map{
+        tex: tex,
+        defaultTex: IMG_LoadTexture(renderer, ("../assets/maps/" + map + "default.png").c_str()),
+        tileMap: j["tileMap"],
+        width: j["width"],
+        height: j["height"],
+    };
+
+    for (const auto& ent : j["entities"]) {
+        std::string name = ent["name"];
+        float x = ent["x"], y = ent["y"];
+
+        currMap->entities.push_back(loadEntity(name, SDL_FPoint{x, y}));
+    }
+
+    SDL_SetTextureScaleMode(currMap->defaultTex, SDL_SCALEMODE_NEAREST);
 }
 
 void Game::renderMap() {
@@ -21,39 +44,43 @@ void Game::renderMap() {
     const float viewportTop = camera.y;
     const float viewportBottom = camera.y + MAX_HEIGHT;
 
-    int startX = std::max(0, static_cast<int>(std::floor(viewportLeft / 64.0f)) - 1);
-    int startY = std::max(0, static_cast<int>(std::floor(viewportTop / 64.0f)) - 1);
-    int endX = std::min(static_cast<int>(currMap->tileMap[0].size()), static_cast<int>(std::ceil(viewportRight / 64.0f)) + 1);
-    int endY = std::min(static_cast<int>(currMap->tileMap.size()), static_cast<int>(std::ceil(viewportBottom / 64.0f)) + 1);
+    int startX = static_cast<int>(std::floor(viewportLeft / 64.0f)) - 1;
+    int startY = static_cast<int>(std::floor(viewportTop / 64.0f)) - 1;
+    int endX = static_cast<int>(std::ceil(viewportRight / 64.0f)) + 1;
+    int endY = static_cast<int>(std::ceil(viewportBottom / 64.0f)) + 1;
 
     for (int y = startY; y < endY; ++y) {
         for (int x = startX; x < endX; ++x) {
+            
+            float tilePosX = x * 64.0f - camera.x;
+            float tilePosY = y * 64.0f - camera.y;
+            
+            SDL_FRect dstrect = {
+                tilePosX,
+                tilePosY,
+                64, 64
+            };
+
+            if (x < 0 || y < 0 || x >= currMap->width || y >= currMap->height) {
+                SDL_RenderTexture(renderer, currMap->defaultTex, NULL, &dstrect);
+                continue;
+            }
+
             SDL_FRect srcrect = {
                 (static_cast<float>(currMap->tileMap[y][x]) * 16),
                 0,
                 16, 16
             };
-            SDL_FRect dstrect = {
-                static_cast<float>((x * 64)),
-                static_cast<float>((y * 64)),
-                64, 64
-            };
 
-            float tilePosX = x * 64.0f - camera.x;
-            float tilePosY = y * 64.0f - camera.y;
-            if (tilePosX + 64 > 0 && tilePosY + 64 > 0 && tilePosX < MAX_WIDTH && tilePosY < MAX_HEIGHT) {
-                SDL_RenderTexture(renderer, currMap->tex, &srcrect, &dstrect);
-            }
+            SDL_RenderTexture(renderer, currMap->tex, &srcrect, &dstrect);
         }
     }
 }
 
 void Game::renderPlayer() {
-    float screenX = player.getPosX() - camera.x;
-    float screenY = player.getPosY() - camera.y;
-    
-    if (screenX + 64 < 0 || screenY + 64 < 0 || screenX > 1024 || screenY > 626) return;
-    
+    float screenX = player->getX() * 64.0f - camera.x;
+    float screenY = player->getY() * 64.0f - camera.y;
+
     // implement animation based on key press
     SDL_FRect srcrect = {
         0,
@@ -61,12 +88,12 @@ void Game::renderPlayer() {
         16, 16
     };
     SDL_FRect dstrect = {
-        static_cast<float>(player.getPosX() * 64),
-        static_cast<float>(player.getPosY() * 64),
+        screenX,
+        screenY,
         64, 64
     };
     
-    SDL_RenderTexture(renderer, player.tex, &srcrect, &dstrect);
+    SDL_RenderTexture(renderer, player->getTexture(), &srcrect, &dstrect);
 }
 
 void Game::render() {
@@ -85,8 +112,6 @@ void Game::render() {
 
 void Game::cleanUp() {
     SDL_DestroyTexture(title);
-    SDL_DestroyTexture(currMap->tex);
-    SDL_DestroyTexture(player.tex);
     delete currMap;
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);

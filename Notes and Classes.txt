@@ -1,0 +1,25 @@
+Entity (base - position, health, update/render)
+├── LivingEntity (health, damage, death)
+│   ├── Player (Link - sword, items, invincibility)
+│   └── Enemy
+│       ├── Moblin (ranged spear)
+│       ├── Octorok (rock spit)
+│       ├── Leever (burrow attack)
+│       └── Wallmaster (grab/TP)
+├── Item (collectible - despawns on pickup)
+│   ├── Rupee (currency)
+│   ├── Heart (health)
+│   └── Key (dungeon)
+└── Projectile (physics/movement)
+    ├── Arrow
+    ├── Boomerang
+    └── Rock (enemy shot)
+
+Game
+└── World
+    ├── currentMap
+    │   ├── tiles[][]
+    │   ├── enemies[]     // Room-specific enemies
+    │   ├── items[]       // Pickup rupees/hearts
+    │   └── npcs[]
+    └── player

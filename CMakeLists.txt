@@ -4,10 +4,12 @@ project(TheLegendOfZelda)
 find_package(SDL3 REQUIRED)
 find_package(SDL3_image REQUIRED)
 
-add_executable(TLOZ src/main.cpp src/game.cpp)
+file(GLOB_RECURSE SOURCES "src/*.cpp")
+add_executable(TLOZ ${SOURCES})
 target_include_directories(TLOZ
 PRIVATE
     include
+    src
 )
 
 target_link_libraries(TLOZ
