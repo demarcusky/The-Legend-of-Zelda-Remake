@@ -7,12 +7,12 @@ enum Direction {UP, DOWN, LEFT, RIGHT};
 
 class Character : public Entity {
 public:
-    float actionDelay = 0.0f;
-
     Character(SDL_Texture* t, SDL_FPoint p, float h) : Entity(t, p), health(h) {}
 
     // move around map
-    // other characters move around randomly
+    // enemies follow the player and periodically attack
+    virtual void update() = 0;
+
     virtual void move(Direction dir) = 0;
 
     // use currently held item

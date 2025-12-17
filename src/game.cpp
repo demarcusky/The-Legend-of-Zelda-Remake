@@ -10,6 +10,13 @@ Entity *Game::loadEntity(std::string name, SDL_FPoint pos) {
 }
 
 void Game::loadMap(std::string map) {
+    // Clear current map before loading new one
+    if (currMap) {
+        currMap->cleanUp();
+        delete currMap;
+        currMap = nullptr;
+    }
+
     SDL_Texture *tex = IMG_LoadTexture(renderer, ("../assets/maps/" + map + ".png").c_str());
     if (tex == NULL) {
         std::cout << "game could not load " << map << ". Error: " << SDL_GetError();
@@ -35,6 +42,12 @@ void Game::loadMap(std::string map) {
         currMap->entities.push_back(loadEntity(name, SDL_FPoint{x, y}));
     }
 
+    currMap->entityGrid.clear();
+    for (Entity* e : currMap->entities) {
+        uint64_t key = currMap->packPos(static_cast<int>(e->getX()), static_cast<int>(e->getY()));
+        currMap->entityGrid[key] = e;
+    }
+
     SDL_SetTextureScaleMode(currMap->defaultTex, SDL_SCALEMODE_NEAREST);
 }
 
@@ -51,7 +64,6 @@ void Game::renderMap() {
 
     for (int y = startY; y < endY; ++y) {
         for (int x = startX; x < endX; ++x) {
-            
             float tilePosX = x * 64.0f - camera.x;
             float tilePosY = y * 64.0f - camera.y;
             
@@ -65,14 +77,19 @@ void Game::renderMap() {
                 SDL_RenderTexture(renderer, currMap->defaultTex, NULL, &dstrect);
                 continue;
             }
-
+            
             SDL_FRect srcrect = {
                 (static_cast<float>(currMap->tileMap[y][x]) * 16),
                 0,
                 16, 16
             };
-
+            
             SDL_RenderTexture(renderer, currMap->tex, &srcrect, &dstrect);
+
+            if (Entity *e = currMap->getEntityAt({(float)x, (float)y})) {
+                // change srcrect depending on character state
+                SDL_RenderTexture(renderer, e->getTexture(), &srcrect, &dstrect);
+            }
         }
     }
 }
@@ -81,10 +98,27 @@ void Game::renderPlayer() {
     float screenX = player->getX() * 64.0f - camera.x;
     float screenY = player->getY() * 64.0f - camera.y;
 
-    // implement animation based on key press
+    // implement animation based on action
+    float frameX = 0;
+    float frameY = 0;
+    switch (player->getDirection()) {
+        case UP:
+            frameY = 3*16;
+            break;
+        case DOWN:
+            frameY = 0;
+            break;  
+        case LEFT:
+            frameY = 2*16;
+            break;
+        case RIGHT:
+            frameY = 1*16;
+            break;
+    }
+
     SDL_FRect srcrect = {
-        0,
-        0,
+        frameX,
+        frameY,
         16, 16
     };
     SDL_FRect dstrect = {

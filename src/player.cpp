@@ -1,28 +1,30 @@
 #include "player.hpp"
 
-void Player::move(Direction dir) {
-        switch (dir) {
-            case UP:
-                pos.y--;
-                break;
-            case DOWN:
-                pos.y++;
-                break;
-            case LEFT:
-                pos.x--;
-                break;
-            case RIGHT:
-                pos.x++;
-                break;
-        }
+void Player::move(Direction dir, float dt) {
+    float moveDist = 5 * dt;
+    switch (dir) {
+        case UP:
+            facing = UP;
+            pos.y -= moveDist;
+            break;
+        case DOWN:
+            facing = DOWN;
+            pos.y += moveDist; break;
+        case LEFT:
+            facing = LEFT;
+            pos.x -= moveDist; break;
+        case RIGHT:
+            facing = RIGHT;
+            pos.x += moveDist; break;
     }
+}
 
 // TO DO: check equipped weapon
-void Player::use(Direction dir, Map *map) {
+void Player::use(Map *map) {
     float attackX = pos.x;
     float attackY = pos.y;
 
-    switch (dir) {
+    switch (facing) {
         case UP:    attackY--; break;
         case DOWN:  attackY++; break;
         case LEFT:  attackX--; break;

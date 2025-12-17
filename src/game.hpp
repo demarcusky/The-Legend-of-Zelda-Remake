@@ -6,13 +6,11 @@
 #include <nlohmann/json.hpp>
 #include <fstream>
 #include "map.hpp"
-#include "entity/player.hpp"
+#include "player.hpp"
 #include "entity/entity.hpp"
 
 #define MAX_WIDTH 1024
 #define MAX_HEIGHT 704
-
-#define ACTION_DELAY 50.0f
 
 enum State { PLAY, PAUSE, TITLE, DEATH };
 
