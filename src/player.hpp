@@ -2,6 +2,7 @@
 
 #include <SDL3/SDL_rect.h>
 #include <string>
+#include <cmath>
 #include <time.hpp>
 #include "entity/character.hpp"
 #include "entity/entity.hpp"
@@ -21,7 +22,7 @@ public:
     void setTexture(SDL_Texture* t) { tex = t; }
     SDL_Texture *getTexture() { return tex; }
 private:
-    SDL_FPoint pos = {4,6};
+    SDL_FPoint pos = {4 * 64,6 * 64};
     SDL_Texture* tex;
     Direction facing = DOWN;
 

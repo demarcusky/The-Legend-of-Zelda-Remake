@@ -42,12 +42,6 @@ void Game::loadMap(std::string map) {
         currMap->entities.push_back(loadEntity(name, SDL_FPoint{x, y}));
     }
 
-    currMap->entityGrid.clear();
-    for (Entity* e : currMap->entities) {
-        uint64_t key = currMap->packPos(static_cast<int>(e->getX()), static_cast<int>(e->getY()));
-        currMap->entityGrid[key] = e;
-    }
-
     SDL_SetTextureScaleMode(currMap->defaultTex, SDL_SCALEMODE_NEAREST);
 }
 
@@ -83,20 +77,33 @@ void Game::renderMap() {
                 0,
                 16, 16
             };
-            
-            SDL_RenderTexture(renderer, currMap->tex, &srcrect, &dstrect);
 
-            if (Entity *e = currMap->getEntityAt({(float)x, (float)y})) {
-                // change srcrect depending on character state
-                SDL_RenderTexture(renderer, e->getTexture(), &srcrect, &dstrect);
-            }
+            SDL_RenderTexture(renderer, currMap->tex, &srcrect, &dstrect);
+        }
+    }
+}
+
+void Game::renderEntities() {
+    for (auto* e : currMap->entities) {
+        if (!e->isActive()) continue;
+        
+        float screenX = e->getX() - camera.x;
+        float screenY = e->getY() - camera.y;
+        
+        if (screenX + 64 > 0 && screenX < MAX_WIDTH &&
+            screenY + 64 > 0 && screenY < MAX_HEIGHT) {
+            
+            SDL_FRect dstrect = {screenX, screenY, 64, 64};
+            SDL_FRect srcrect = {0, 0, 16, 16};  // Or animation frame
+            
+            SDL_RenderTexture(renderer, e->getTexture(), &srcrect, &dstrect);
         }
     }
 }
 
 void Game::renderPlayer() {
-    float screenX = player->getX() * 64.0f - camera.x;
-    float screenY = player->getY() * 64.0f - camera.y;
+    float screenX = player->getX() - camera.x;
+    float screenY = player->getY() - camera.y;
 
     // implement animation based on action
     float frameX = 0;
@@ -126,7 +133,7 @@ void Game::renderPlayer() {
         screenY,
         64, 64
     };
-    
+
     SDL_RenderTexture(renderer, player->getTexture(), &srcrect, &dstrect);
 }
 
@@ -138,6 +145,7 @@ void Game::render() {
             break;
         case PLAY:
             renderMap();
+            renderEntities();
             renderPlayer();
             break;
     }

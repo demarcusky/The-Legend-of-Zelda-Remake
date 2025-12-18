@@ -34,5 +34,6 @@ public:
     void cleanUp();
 private:
     void renderMap();
+    void renderEntities();
     void renderPlayer();
 };

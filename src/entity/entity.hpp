@@ -5,13 +5,17 @@
 
 class Entity {
 public:
-    Entity(SDL_Texture* t, SDL_FPoint p) : tex(t), pos(p) {}
+    Entity(SDL_Texture* t, SDL_FPoint p) : tex(t) {
+        pos.x = p.x * 64;
+        pos.y = p.y * 64;
+    }
 
     virtual ~Entity() { SDL_DestroyTexture(tex); };
 
     float getX() { return pos.x; }
     float getY() { return pos.y; }
     SDL_Texture *getTexture() { return tex; }
+    bool isActive() { return active; }
 protected:
     SDL_FPoint pos;
     SDL_Texture* tex;

@@ -15,10 +15,8 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
 
     game->title = IMG_LoadTexture(game->renderer, "../assets/title.png"); // temporary title screen
 
-    SDL_Surface* s = IMG_Load("../assets/characters/player.png");
     game->player = new Player{};
-    game->player->setTexture(SDL_CreateTextureFromSurface(game->renderer, s));
-    SDL_DestroySurface(s);
+    game->player->setTexture(IMG_LoadTexture(game->renderer, "../assets/characters/player.png"));
 
     SDL_SetRenderLogicalPresentation(game->renderer, MAX_WIDTH, MAX_HEIGHT, SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
 
@@ -66,8 +64,8 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
     }
 
     // for all entities, update
-    game->camera.x = game->player->getX() * 64.0f - MAX_WIDTH / 2.0f;
-    game->camera.y = game->player->getY() * 64.0f - MAX_HEIGHT / 2.0f;
+    game->camera.x = game->player->getX() - MAX_WIDTH / 2.0f;
+    game->camera.y = game->player->getY() - MAX_HEIGHT / 2.0f;
     game->render();
     return SDL_APP_CONTINUE;
 }
