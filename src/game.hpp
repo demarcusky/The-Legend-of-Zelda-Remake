@@ -31,6 +31,7 @@ public:
     Entity *loadEntity(std::string name, SDL_FPoint pos);
     void loadMap(std::string map);
     void render();
+
     void cleanUp();
 private:
     void renderMap();

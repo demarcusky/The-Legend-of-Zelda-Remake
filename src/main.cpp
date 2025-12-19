@@ -16,7 +16,6 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
     game->title = IMG_LoadTexture(game->renderer, "../assets/title.png"); // temporary title screen
 
     game->player = new Player{};
-    game->player->setTexture(IMG_LoadTexture(game->renderer, "../assets/characters/player.png"));
 
     SDL_SetRenderLogicalPresentation(game->renderer, MAX_WIDTH, MAX_HEIGHT, SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
 
@@ -44,26 +43,24 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 
 SDL_AppResult SDL_AppIterate(void *appstate) {
     auto* game = static_cast<Game*>(appstate);
-
     float dt = getDeltaTime();
 
     // Handle player actions
     const bool* keys = SDL_GetKeyboardState(NULL);
 
-    if (keys[SDL_SCANCODE_W]) {
+    if (keys[SDL_SCANCODE_UP]) {
         game->player->move(UP, dt);
-    }
-    else if (keys[SDL_SCANCODE_S]) {
+    } else if (keys[SDL_SCANCODE_DOWN]) {
         game->player->move(DOWN, dt);
     }
-    else if (keys[SDL_SCANCODE_A]) {
+    if (keys[SDL_SCANCODE_LEFT]) {
         game->player->move(LEFT, dt);
-    }
-    else if (keys[SDL_SCANCODE_D]) {
+    } else if (keys[SDL_SCANCODE_RIGHT]) {
         game->player->move(RIGHT, dt);
     }
 
     // for all entities, update
+    game->player->update(dt);
     game->camera.x = game->player->getX() - MAX_WIDTH / 2.0f;
     game->camera.y = game->player->getY() - MAX_HEIGHT / 2.0f;
     game->render();

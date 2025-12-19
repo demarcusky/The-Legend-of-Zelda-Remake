@@ -90,9 +90,7 @@ void Game::renderEntities() {
         float screenX = e->getX() - camera.x;
         float screenY = e->getY() - camera.y;
         
-        if (screenX + 64 > 0 && screenX < MAX_WIDTH &&
-            screenY + 64 > 0 && screenY < MAX_HEIGHT) {
-            
+        if (screenX + 64 > 0 && screenX < MAX_WIDTH && screenY + 64 > 0 && screenY < MAX_HEIGHT) {
             SDL_FRect dstrect = {screenX, screenY, 64, 64};
             SDL_FRect srcrect = {0, 0, 16, 16};  // Or animation frame
             
@@ -105,36 +103,20 @@ void Game::renderPlayer() {
     float screenX = player->getX() - camera.x;
     float screenY = player->getY() - camera.y;
 
-    // implement animation based on action
-    float frameX = 0;
-    float frameY = 0;
-    switch (player->getDirection()) {
-        case UP:
-            frameY = 3*16;
-            break;
-        case DOWN:
-            frameY = 0;
-            break;  
-        case LEFT:
-            frameY = 2*16;
-            break;
-        case RIGHT:
-            frameY = 1*16;
-            break;
-    }
-
     SDL_FRect srcrect = {
-        frameX,
-        frameY,
+        static_cast<float>(player->anim.frame) * 16,
+        static_cast<float>(player->anim.row) * 16,
         16, 16
     };
+
     SDL_FRect dstrect = {
         screenX,
         screenY,
         64, 64
     };
 
-    SDL_RenderTexture(renderer, player->getTexture(), &srcrect, &dstrect);
+    SDL_Texture *t = IMG_LoadTexture(renderer, ("../assets/characters/player/" + player->anim.sheet).c_str());
+    SDL_RenderTexture(renderer, t, &srcrect, &dstrect);
 }
 
 void Game::render() {

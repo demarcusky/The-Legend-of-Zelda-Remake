@@ -4,27 +4,31 @@
 #include <string>
 #include <cmath>
 #include <time.hpp>
+#include <anim.hpp>
 #include "entity/character.hpp"
 #include "entity/entity.hpp"
 #include "map.hpp"
 
 struct Player {
 public:
+    AnimState anim{false, 0, 0, 0, "PlayerIdle.png"};
+
     void move(Direction dir, float dt);
 
     void use(Map *map);
 
     void damage(float dmg);
 
+    void update(float dt);
+
     float getX() { return pos.x; }
     float getY() { return pos.y; }
     Direction getDirection() { return facing; }
-    void setTexture(SDL_Texture* t) { tex = t; }
-    SDL_Texture *getTexture() { return tex; }
 private:
     SDL_FPoint pos = {4 * 64,6 * 64};
-    SDL_Texture* tex;
     Direction facing = DOWN;
+
+    void startWalkAnim(Direction dir);
 
     float health = 3.0f;
     std::vector<std::string> inventory = {};
