@@ -115,7 +115,7 @@ void Game::renderPlayer() {
         64, 64
     };
 
-    SDL_Texture *t = IMG_LoadTexture(renderer, ("../assets/characters/player/" + player->anim.sheet).c_str());
+    SDL_Texture *t = IMG_LoadTexture(renderer, (player->anim.filepath).c_str());
     SDL_RenderTexture(renderer, t, &srcrect, &dstrect);
 }
 

@@ -12,6 +12,8 @@ public:
 
     virtual ~Entity() { SDL_DestroyTexture(tex); };
 
+    virtual void update(float dt) = 0;
+
     float getX() { return pos.x; }
     float getY() { return pos.y; }
     SDL_Texture *getTexture() { return tex; }

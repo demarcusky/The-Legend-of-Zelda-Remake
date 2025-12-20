@@ -48,15 +48,15 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
     // Handle player actions
     const bool* keys = SDL_GetKeyboardState(NULL);
 
-    if (keys[SDL_SCANCODE_UP]) {
-        game->player->move(UP, dt);
-    } else if (keys[SDL_SCANCODE_DOWN]) {
-        game->player->move(DOWN, dt);
-    }
     if (keys[SDL_SCANCODE_LEFT]) {
         game->player->move(LEFT, dt);
     } else if (keys[SDL_SCANCODE_RIGHT]) {
         game->player->move(RIGHT, dt);
+    }
+    if (keys[SDL_SCANCODE_UP]) {
+        game->player->move(UP, dt);
+    } else if (keys[SDL_SCANCODE_DOWN]) {
+        game->player->move(DOWN, dt);
     }
 
     // for all entities, update

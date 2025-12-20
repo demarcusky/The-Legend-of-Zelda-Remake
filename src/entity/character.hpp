@@ -9,10 +9,6 @@ class Character : public Entity {
 public:
     Character(SDL_Texture* t, SDL_FPoint p, float h) : Entity(t, p), health(h) {}
 
-    // move around map
-    // enemies follow the player and periodically attack
-    virtual void update() = 0;
-
     virtual void move(Direction dir) = 0;
 
     // use currently held item
@@ -21,6 +17,10 @@ public:
 
     // handle taking damage
     virtual void damage(float dmg) = 0;
+
+    Direction getDirection() { return facing; }
 protected:
     float health;
+
+    Direction facing = DOWN;
 };

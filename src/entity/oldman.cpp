@@ -1,11 +1,14 @@
 #include "oldman.hpp"
 
-void OldMan::use(Direction dir, Map *map) {
-    // fire ball attack here
+void OldMan::update(float dt) {
+    // subtract player pos and character pos
+
+    // get closest direction of player
+    // if (isAggro) use();
     return;
 }
 
-void OldMan::interact() {
-    // interaction logic here
+void OldMan::use(Direction dir, Map *map) {
+    // fire ball attack here
     return;
 }

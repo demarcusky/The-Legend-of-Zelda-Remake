@@ -10,6 +10,7 @@ void Player::move(Direction dir, float dt) {
     }
 
     facing = dir;
+    // start animation if not already walking
     if (!anim.isAnimating) {
         startWalkAnim(dir);
     }
@@ -26,31 +27,19 @@ void Player::damage(float dmg) {
 }
 
 void Player::update(float dt) {
-    if (anim.isAnimating) {
-        anim.timer += dt;
-        while (anim.timer >= anim.frameDuration) {
-            anim.timer -= anim.frameDuration;
-            anim.frame = (anim.frame + 1) % anim.totalFrames;
-            if (anim.frame == 0) {
-                anim.isAnimating = false;
-            }
-        }
-    }
+    anim.step(dt);
 }
 
 void Player::startWalkAnim(Direction dir) {
     anim.isAnimating = true;
 
-    float row = 0;
-    switch (dir) {
-        case UP:    row = 3; break;
-        case DOWN:  row = 0; break;
-        case LEFT:  row = 2; break;
-        case RIGHT: row = 1; break;
+    switch (facing) {
+        case UP:    anim.row = 3; break;
+        case DOWN:  anim.row = 0; break;
+        case LEFT:  anim.row = 2; break;
+        case RIGHT: anim.row = 1; break;
     }
-    anim.row = row;
-
     anim.frame = 0;
-    anim.sheet = "PlayerWalk.png";
     anim.totalFrames = 2;
+    anim.filepath = "../assets/characters/player/PlayerWalk.png";
 }

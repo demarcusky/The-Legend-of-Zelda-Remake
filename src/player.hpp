@@ -11,7 +11,7 @@
 
 struct Player {
 public:
-    AnimState anim{false, 0, 0, 0, "PlayerIdle.png"};
+    AnimState anim{false, 0, 0, 0, "../assets/characters/player/PlayerWalk.png"};
 
     void move(Direction dir, float dt);
 
@@ -28,11 +28,11 @@ private:
     SDL_FPoint pos = {4 * 64,6 * 64};
     Direction facing = DOWN;
 
-    void startWalkAnim(Direction dir);
-
     float health = 3.0f;
     std::vector<std::string> inventory = {};
     std::string heldTool = "";
     float magic = 0.0f;
     int money = 0;
+
+    void startWalkAnim(Direction dir);
 };
