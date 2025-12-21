@@ -7,9 +7,11 @@ enum Direction {UP, DOWN, LEFT, RIGHT};
 
 class Character : public Entity {
 public:
-    Character(SDL_Texture* t, SDL_FPoint p, float h) : Entity(t, p), health(h) {}
+    Character(int npcId, SDL_Texture* t, SDL_FPoint p, float h) : id(npcId), Entity(t, p), health(h) {}
 
     virtual void move(Direction dir) = 0;
+
+    virtual void interact() = 0;
 
     // use currently held item
     // for other characters, this means attack
@@ -21,6 +23,6 @@ public:
     Direction getDirection() { return facing; }
 protected:
     float health;
-
+    int id;
     Direction facing = DOWN;
 };

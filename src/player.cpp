@@ -1,18 +1,66 @@
 #include "player.hpp"
 
-void Player::move(Direction dir, float dt) {
+void Player::move(Direction dir, float dt, Map *map) {
     float moveDist = 300 * dt;
-    switch (dir) {
-        case UP:    pos.y -= moveDist; break;
-        case DOWN:  pos.y += moveDist; break;
-        case LEFT:  pos.x -= moveDist; break;
-        case RIGHT: pos.x += moveDist; break;
-    }
 
     facing = dir;
     // start animation if not already walking
     if (!anim.isAnimating) {
         startWalkAnim(dir);
+    }
+    
+    SDL_FPoint newPos = { getX(), getY() };
+    float probe = 42.0f / 2;
+    SDL_FPoint probeOffset = {0, 0};
+    switch (dir) {
+        case UP:    newPos.y -= moveDist; probeOffset.y = -probe; break;
+        case DOWN:  newPos.y += moveDist; probeOffset.y = probe; break;
+        case LEFT:  newPos.x -= moveDist; probeOffset.x = -probe; break;
+        case RIGHT: newPos.x += moveDist; probeOffset.x = probe; break;
+    }
+    
+    SDL_FPoint corners[4] = {
+        {pos.x + probeOffset.x - probe/2, pos.y + probeOffset.y - probe/2},
+        {pos.x + probeOffset.x + probe/2, pos.y + probeOffset.y - probe/2},
+        {pos.x + probeOffset.x - probe/2, pos.y + probeOffset.y + probe/2},
+        {pos.x + probeOffset.x + probe/2, pos.y + probeOffset.y + probe/2}
+    };
+    
+    for (auto& corner : corners) {
+        if (map->getEntityAt(corner) != nullptr) return;
+        Tile t = map->getTileData(corner);
+        if (t.solid || t.bombable || t.burnable) return;
+    }
+
+    pos = newPos;
+}
+
+void Player::interact(Map *map) {
+    float probe = 42.0f / 2;
+    SDL_FPoint probeOffset = {0, 0};
+    switch (facing) {
+        case UP:    probeOffset.y = -probe; break;
+        case DOWN:  probeOffset.y = probe; break;
+        case LEFT:  probeOffset.x = -probe; break;
+        case RIGHT: probeOffset.x = probe; break;
+    }
+    
+    SDL_FPoint corners[4] = {
+        {pos.x + probeOffset.x - probe/2, pos.y + probeOffset.y - probe/2},
+        {pos.x + probeOffset.x + probe/2, pos.y + probeOffset.y - probe/2},
+        {pos.x + probeOffset.x - probe/2, pos.y + probeOffset.y + probe/2},
+        {pos.x + probeOffset.x + probe/2, pos.y + probeOffset.y + probe/2}
+    };
+    
+    Entity *e = nullptr;
+    for (auto& corner : corners) {
+        if ((e = map->getEntityAt(corner)) != nullptr) break;
+    }
+    if (e == nullptr) return;
+
+    // TODO: change interaction depending if it is an item or character
+    if (Character *chara = dynamic_cast<Character *>(e)) {
+        chara->interact();
     }
 }
 

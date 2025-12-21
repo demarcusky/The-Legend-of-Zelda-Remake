@@ -47,19 +47,24 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 
     // Handle player actions
     const bool* keys = SDL_GetKeyboardState(NULL);
-
     if (keys[SDL_SCANCODE_LEFT]) {
-        game->player->move(LEFT, dt);
+        game->player->move(LEFT, dt, game->currMap);
     } else if (keys[SDL_SCANCODE_RIGHT]) {
-        game->player->move(RIGHT, dt);
+        game->player->move(RIGHT, dt, game->currMap);
     }
     if (keys[SDL_SCANCODE_UP]) {
-        game->player->move(UP, dt);
+        game->player->move(UP, dt, game->currMap);
     } else if (keys[SDL_SCANCODE_DOWN]) {
-        game->player->move(DOWN, dt);
+        game->player->move(DOWN, dt, game->currMap);
     }
 
-    // for all entities, update
+    // TODO: Sprint Button?
+
+    if (keys[SDLK_E]) {
+        game->player->interact(game->currMap);
+    }
+
+    // TODO: for all entities, update
     game->player->update(dt);
     game->camera.x = game->player->getX() - MAX_WIDTH / 2.0f;
     game->camera.y = game->player->getY() - MAX_HEIGHT / 2.0f;

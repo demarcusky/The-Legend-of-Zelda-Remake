@@ -13,19 +13,17 @@ struct Player {
 public:
     AnimState anim{false, 0, 0, 0, "../assets/characters/player/PlayerWalk.png"};
 
-    void move(Direction dir, float dt);
-
+    void move(Direction dir, float dt, Map *map);
+    void interact(Map *map);
     void use(Map *map);
-
     void damage(float dmg);
-
     void update(float dt);
 
     float getX() { return pos.x; }
     float getY() { return pos.y; }
     Direction getDirection() { return facing; }
 private:
-    SDL_FPoint pos = {4 * 64,6 * 64};
+    SDL_FPoint pos = {4 * 64, 6 * 64};
     Direction facing = DOWN;
 
     float health = 3.0f;

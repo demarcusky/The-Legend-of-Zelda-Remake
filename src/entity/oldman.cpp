@@ -8,6 +8,10 @@ void OldMan::update(float dt) {
     return;
 }
 
+void OldMan::interact() {
+
+}
+
 void OldMan::use(Direction dir, Map *map) {
     // fire ball attack here
     return;

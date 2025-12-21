@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <cmath>
 #include <SDL3/SDL_timer.h>
 
 inline float getDeltaTime() {

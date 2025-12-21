@@ -1,9 +1,9 @@
 #include "game.hpp"
 #include "entity/oldman.hpp"
 
-Entity *Game::loadEntity(std::string name, SDL_FPoint pos) {
-    if (name == "OldMan") {
-        return new OldMan(IMG_LoadTexture(renderer, "../assets/characters/oldman.png"), pos);
+Entity *Game::loadEntity(int id, std::string type, SDL_FPoint pos) {
+    if (type == "OldMan") {
+        return new OldMan(id, IMG_LoadTexture(renderer, "../assets/characters/oldman.png"), pos);
     }
     return nullptr;
     // TODO: ADD MORE
@@ -29,20 +29,39 @@ void Game::loadMap(std::string map) {
 
     currMap = new Map{
         tex: tex,
-        defaultTex: IMG_LoadTexture(renderer, ("../assets/maps/" + map + "default.png").c_str()),
         tileMap: j["tileMap"],
         width: j["width"],
         height: j["height"],
     };
 
-    for (const auto& ent : j["entities"]) {
-        std::string name = ent["name"];
-        float x = ent["x"], y = ent["y"];
+    for (int y = 0; y < j["dataMap"].size(); ++y) {
+        currMap->dataMap.emplace_back();
+        for (int x = 0; x < j["dataMap"][y].size(); ++x) {
+            uint8_t t = j["dataMap"][y][x];
 
-        currMap->entities.push_back(loadEntity(name, SDL_FPoint{x, y}));
+            Tile tile;
+            tile.solid     = t & 0x01;
+            tile.water     = t & 0x02;
+            tile.lava      = t & 0x04;
+            tile.warp      = t & 0x08;
+            tile.damage    = t & 0x10;
+            tile.pushable  = t & 0x20;
+            tile.bombable  = t & 0x40;
+            tile.burnable  = t & 0x80;
+    
+            currMap->dataMap[y].push_back(tile);
+        }
     }
 
-    SDL_SetTextureScaleMode(currMap->defaultTex, SDL_SCALEMODE_NEAREST);
+    for (const auto& ent : j["entities"]) {
+        std::string type = ent["type"];
+        float x = ent["x"], y = ent["y"];
+        int id = ent["id"];
+
+        Entity *e = loadEntity(id, type, SDL_FPoint{x, y});
+        currMap->entities.push_back(e);
+        currMap->entityMap[currMap->generatePosKey(e->getX(), e->getY())] = e;
+    }
 }
 
 void Game::renderMap() {
@@ -68,7 +87,8 @@ void Game::renderMap() {
             };
 
             if (x < 0 || y < 0 || x >= currMap->width || y >= currMap->height) {
-                SDL_RenderTexture(renderer, currMap->defaultTex, NULL, &dstrect);
+                SDL_FRect srcrect = { 16, 0, 16, 16 };
+                SDL_RenderTexture(renderer, currMap->tex, &srcrect, &dstrect);
                 continue;
             }
             

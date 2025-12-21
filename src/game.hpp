@@ -28,7 +28,7 @@ public:
     // player is a global entity
     Player *player;
 
-    Entity *loadEntity(std::string name, SDL_FPoint pos);
+    Entity *loadEntity(int id, std::string name, SDL_FPoint pos);
     void loadMap(std::string map);
     void render();
 
