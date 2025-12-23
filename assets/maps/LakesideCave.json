@@ -5,7 +5,7 @@
     "entities": [
         {
             "type": "OldMan",
-            "id": 0,
+            "id": "king",
             "x": 8,
             "y": 4
         }

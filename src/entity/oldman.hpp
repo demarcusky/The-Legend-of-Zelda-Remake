@@ -1,17 +1,35 @@
+#pragma once
+
 #include "character.hpp"
 
 class OldMan : public Character {
 public:
-    OldMan(int npcId, SDL_Texture *t, SDL_FPoint p) : Character(npcId, t, p, 3) {}
+    OldMan(Player &pl, std::string npcId, DialogueManager &d, SDL_Texture *t, SDL_FPoint p) : Character(pl, npcId, d, t, p, 3) {}
 
-    void update(float dt) override;
+    void update(float dt) override {
+        // subtract player pos and character pos
+
+        // get closest direction of player
+        // if (isAggro) use();
+        return;
+    }
 
     // old man does not move
     void move(Direction dir) override {}
 
-    void interact() override;
+    void interact() override {
+        if (!dm.isActive()) {
+            dm.setEvent(0, [this]() {
+                player.getItem("sword");
+            });
+            dm.play(id);
+        }
+    }
 
-    void use(Direction dir, Map *map) override;
+    void attack(Direction dir, Map *map) override {
+        // fire ball attack here
+        return;
+    }
 
     // if hit then attack player
     // old man cannot be killed

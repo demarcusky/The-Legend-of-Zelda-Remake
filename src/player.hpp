@@ -11,13 +11,15 @@
 
 struct Player {
 public:
-    AnimState anim{false, 0, 0, 0, "../assets/characters/player/PlayerWalk.png"};
+    AnimState anim{false, 0, 0, 0, "../assets/characters/player/Walk.png"};
 
     void move(Direction dir, float dt, Map *map);
-    void interact(Map *map);
+    Entity *interact(Map *map);
     void use(Map *map);
     void damage(float dmg);
     void update(float dt);
+
+    void getItem(std::string item);
 
     float getX() { return pos.x; }
     float getY() { return pos.y; }
@@ -33,4 +35,5 @@ private:
     int money = 0;
 
     void startWalkAnim(Direction dir);
+    void startGetItemAnim();
 };

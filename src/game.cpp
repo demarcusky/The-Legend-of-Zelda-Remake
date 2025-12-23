@@ -1,9 +1,13 @@
 #include "game.hpp"
 #include "entity/oldman.hpp"
 
-Entity *Game::loadEntity(int id, std::string type, SDL_FPoint pos) {
+void freeze () {
+    
+}
+
+Entity *Game::loadEntity(std::string id, std::string type, SDL_FPoint pos) {
     if (type == "OldMan") {
-        return new OldMan(id, IMG_LoadTexture(renderer, "../assets/characters/oldman.png"), pos);
+        return new OldMan(*player, id, dialogueMgr, IMG_LoadTexture(renderer, "../assets/characters/oldman.png"), pos);
     }
     return nullptr;
     // TODO: ADD MORE
@@ -56,7 +60,7 @@ void Game::loadMap(std::string map) {
     for (const auto& ent : j["entities"]) {
         std::string type = ent["type"];
         float x = ent["x"], y = ent["y"];
-        int id = ent["id"];
+        std::string id = ent["id"];
 
         Entity *e = loadEntity(id, type, SDL_FPoint{x, y});
         currMap->entities.push_back(e);
@@ -139,6 +143,40 @@ void Game::renderPlayer() {
     SDL_RenderTexture(renderer, t, &srcrect, &dstrect);
 }
 
+void Game::renderDialogue() {
+    std::string line = dialogueMgr.getLine();
+
+    SDL_Surface* text = TTF_RenderText_Blended(font, line.c_str(), 0, {255, 255, 255, 255});
+    if (!text) return;
+
+    SDL_Texture* tex = SDL_CreateTextureFromSurface(renderer, text);
+    SDL_DestroySurface(text);
+    if (!tex) return;
+    
+    SDL_FRect textRect;
+    SDL_GetTextureSize(tex, &textRect.w, &textRect.h);
+
+    SDL_FRect textbox = { 
+        32,
+        MAX_HEIGHT - 100,
+        MAX_WIDTH - 64,
+        64
+    };
+
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 200);
+    SDL_RenderFillRect(renderer, &textbox);
+
+    SDL_FRect renderRect = {
+        textbox.x + (textbox.w - textRect.w) / 2,
+        textbox.y + (textbox.h - textRect.h) / 2,
+        textRect.w,
+        textRect.h
+    };
+
+    SDL_RenderTexture(renderer, tex, NULL, &renderRect);
+    SDL_DestroyTexture(tex);
+}
+
 void Game::render() {
     SDL_RenderClear(renderer);
     switch (state) {
@@ -149,6 +187,10 @@ void Game::render() {
             renderMap();
             renderEntities();
             renderPlayer();
+
+            if (dialogueMgr.isActive()) {
+                renderDialogue();
+            }
             break;
     }
     SDL_RenderPresent(renderer);

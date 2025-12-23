@@ -1,0 +1,21 @@
+{
+    "king":
+    {
+        "numNodes": 2,
+        "nodes":
+        [
+            [
+                "You're finally awake, Link!",
+                "You have been in a coma for a while now.",
+                "I was sent by the Princess to ensure your safe awakening.",
+                "But she is now being held captive by the Demon King.",
+                "You must save her, Link! It is your duty to Zelda!",
+                "..But it is dangerous to go alone. Take this."
+            ],
+            [
+                "There is nothing more to be said.",
+                "Only you have the power to save Zelda."
+            ]
+        ]
+    }
+}

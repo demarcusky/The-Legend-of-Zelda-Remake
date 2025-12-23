@@ -1,6 +1,7 @@
 #define SDL_MAIN_USE_CALLBACKS 1
 
 #include <SDL3/SDL_main.h>
+#include <SDL3_ttf/SDL_ttf.h>
 #include <time.hpp>
 #include "game.hpp"
 
@@ -10,6 +11,12 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
     *appstate = game;
     if (SDL_Init(SDL_INIT_VIDEO) < 0) return SDL_APP_FAILURE;
 
+    if (!TTF_Init()) {
+        SDL_Log("Couldn't initialize SDL_ttf: %s\n", SDL_GetError());
+        return SDL_APP_FAILURE;
+    }
+
+    game->font = TTF_OpenFontIO(SDL_IOFromFile("../assets/fonts/HyliaSerifBeta-Regular.otf", "r"), true, 18.0f);
     game->window = SDL_CreateWindow("The Legend of Zelda", MAX_WIDTH, MAX_HEIGHT, 0);
     game->renderer = SDL_CreateRenderer(game->window, NULL);
 
@@ -45,23 +52,33 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
     auto* game = static_cast<Game*>(appstate);
     float dt = getDeltaTime();
 
-    // Handle player actions
-    const bool* keys = SDL_GetKeyboardState(NULL);
-    if (keys[SDL_SCANCODE_LEFT]) {
-        game->player->move(LEFT, dt, game->currMap);
-    } else if (keys[SDL_SCANCODE_RIGHT]) {
-        game->player->move(RIGHT, dt, game->currMap);
-    }
-    if (keys[SDL_SCANCODE_UP]) {
-        game->player->move(UP, dt, game->currMap);
-    } else if (keys[SDL_SCANCODE_DOWN]) {
-        game->player->move(DOWN, dt, game->currMap);
+    // Handle movement only if there is no dialogue
+    if (!game->dialogueMgr.isActive()) {
+        const bool* keys = SDL_GetKeyboardState(NULL);
+        if (keys[SDL_SCANCODE_LEFT]) {
+            game->player->move(LEFT, dt, game->currMap);
+        } else if (keys[SDL_SCANCODE_RIGHT]) {
+            game->player->move(RIGHT, dt, game->currMap);
+        }
+        if (keys[SDL_SCANCODE_UP]) {
+            game->player->move(UP, dt, game->currMap);
+        } else if (keys[SDL_SCANCODE_DOWN]) {
+            game->player->move(DOWN, dt, game->currMap);
+        }
     }
 
     // TODO: Sprint Button?
 
-    if (keys[SDLK_E]) {
-        game->player->interact(game->currMap);
+    if (game->isKeyPress(SDL_SCANCODE_E)) {
+        if (game->dialogueMgr.isActive()) {
+            game->dialogueMgr.next();
+        } else {
+            Entity *e = game->player->interact(game->currMap);
+            // TODO: change interaction depending if it is an item or character
+            if (Character *chara = dynamic_cast<Character *>(e)) {
+                chara->interact();
+            }
+        }
     }
 
     // TODO: for all entities, update

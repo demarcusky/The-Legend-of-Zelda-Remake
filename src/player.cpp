@@ -1,5 +1,7 @@
 #include "player.hpp"
 
+#include <iostream>
+
 void Player::move(Direction dir, float dt, Map *map) {
     float moveDist = 300 * dt;
 
@@ -35,7 +37,7 @@ void Player::move(Direction dir, float dt, Map *map) {
     pos = newPos;
 }
 
-void Player::interact(Map *map) {
+Entity *Player::interact(Map *map) {
     float probe = 42.0f / 2;
     SDL_FPoint probeOffset = {0, 0};
     switch (facing) {
@@ -56,12 +58,7 @@ void Player::interact(Map *map) {
     for (auto& corner : corners) {
         if ((e = map->getEntityAt(corner)) != nullptr) break;
     }
-    if (e == nullptr) return;
-
-    // TODO: change interaction depending if it is an item or character
-    if (Character *chara = dynamic_cast<Character *>(e)) {
-        chara->interact();
-    }
+    return e;
 }
 
 // TO DO: check equipped weapon
@@ -78,6 +75,13 @@ void Player::update(float dt) {
     anim.step(dt);
 }
 
+void Player::getItem(std::string item) {
+    if (item == "sword") {
+        startGetItemAnim();
+        inventory.push_back("sword");
+    }
+}
+
 void Player::startWalkAnim(Direction dir) {
     anim.isAnimating = true;
 
@@ -89,5 +93,13 @@ void Player::startWalkAnim(Direction dir) {
     }
     anim.frame = 0;
     anim.totalFrames = 2;
-    anim.filepath = "../assets/characters/player/PlayerWalk.png";
+    anim.filepath = "../assets/characters/player/Walk.png";
+}
+
+void Player::startGetItemAnim() {
+    anim.isAnimating = true;
+    anim.row = 0;
+    anim.frame = 0;
+    anim.totalFrames = 1;
+    anim.filepath = "../assets/characters/player/ItemGet.png";
 }

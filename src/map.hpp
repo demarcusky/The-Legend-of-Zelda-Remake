@@ -7,8 +7,6 @@
 #include <time.hpp>
 #include "entity/entity.hpp"
 
-#include <iostream>
-
 // Use bitfield for memory efficiency
 struct Tile {
     uint8_t solid       : 1;  // blocks movement
