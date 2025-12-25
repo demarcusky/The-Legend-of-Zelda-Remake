@@ -12,9 +12,11 @@
 struct Player {
 public:
     AnimState anim{false, 0, 0, 0, "../assets/characters/player/Walk.png"};
+    bool specialAnimPlaying = false;
 
     void move(Direction dir, float dt, Map *map);
     Entity *interact(Map *map);
+    void attack(Map *map);
     void use(Map *map);
     void damage(float dmg);
     void update(float dt);
@@ -28,6 +30,7 @@ private:
     SDL_FPoint pos = {4 * 64, 6 * 64};
     Direction facing = DOWN;
 
+    float max_health = 3.0f;
     float health = 3.0f;
     std::vector<std::string> inventory = {};
     std::string heldTool = "";
@@ -36,4 +39,5 @@ private:
 
     void startWalkAnim(Direction dir);
     void startGetItemAnim();
+    void startUseItemAnim();
 };

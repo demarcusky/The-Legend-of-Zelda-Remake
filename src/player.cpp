@@ -20,7 +20,7 @@ void Player::move(Direction dir, float dt, Map *map) {
         case LEFT:  newPos.x -= moveDist; probeOffset.x = -probe; break;
         case RIGHT: newPos.x += moveDist; probeOffset.x = probe; break;
     }
-    
+
     SDL_FPoint corners[4] = {
         {pos.x + probeOffset.x - probe/2, pos.y + probeOffset.y - probe/2},
         {pos.x + probeOffset.x + probe/2, pos.y + probeOffset.y - probe/2},
@@ -61,7 +61,19 @@ Entity *Player::interact(Map *map) {
     return e;
 }
 
-// TO DO: check equipped weapon
+// Handles attacking with a sword
+void Player::attack(Map *map) {
+    if (std::find(inventory.begin(), inventory.end(), "sword") == inventory.end()) return;
+    // play sword attack animation
+    startUseItemAnim();
+    // find entity that is touched by the frames
+
+    // if health == max_health then shoot sword beam
+
+
+}
+
+// TO DO: check equipped tool
 void Player::use(Map *map) {
     // TODO: handle attack and stuff
 }
@@ -72,19 +84,19 @@ void Player::damage(float dmg) {
 }
 
 void Player::update(float dt) {
+    if (!anim.isAnimating) { specialAnimPlaying = false; }
     anim.step(dt);
 }
 
 void Player::getItem(std::string item) {
+    startGetItemAnim();
     if (item == "sword") {
-        startGetItemAnim();
         inventory.push_back("sword");
     }
 }
 
 void Player::startWalkAnim(Direction dir) {
     anim.isAnimating = true;
-
     switch (facing) {
         case UP:    anim.row = 3; break;
         case DOWN:  anim.row = 0; break;
@@ -94,12 +106,31 @@ void Player::startWalkAnim(Direction dir) {
     anim.frame = 0;
     anim.totalFrames = 2;
     anim.filepath = "../assets/characters/player/Walk.png";
+    anim.fTimes = {{0, 0.1f}, {1, 0.1f}};
 }
 
 void Player::startGetItemAnim() {
+    specialAnimPlaying = true;
     anim.isAnimating = true;
+    // change row depending if heart container is found
     anim.row = 0;
     anim.frame = 0;
     anim.totalFrames = 1;
     anim.filepath = "../assets/characters/player/ItemGet.png";
+    anim.fTimes = {{0, 1.0f}};
+}
+
+void Player::startUseItemAnim() {
+    specialAnimPlaying = true;
+    anim.isAnimating = true;
+    switch (facing) {
+        case UP:    anim.row = 3; break;
+        case DOWN:  anim.row = 0; break;
+        case LEFT:  anim.row = 2; break;
+        case RIGHT: anim.row = 1; break;
+    }
+    anim.frame = 0;
+    anim.totalFrames = 3;
+    anim.filepath = "../assets/characters/player/ItemUse.png";
+    anim.fTimes = {{0, 0.5f}, {1, 0.1f}, {2, 0.1f}};
 }

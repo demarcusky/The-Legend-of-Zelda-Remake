@@ -8,6 +8,7 @@
 #include "map.hpp"
 #include "player.hpp"
 #include "entity/entity.hpp"
+#include "entity/oldman.hpp"
 
 #define MAX_WIDTH 1024
 #define MAX_HEIGHT 704
@@ -26,26 +27,15 @@ public:
 
     SDL_Texture *title; // out of place?
     Map *currMap;
-
+    
     // player is a global entity
     Player *player;
-
-    // seperate key presses from frame rate
-    bool isKeyPress(SDL_Scancode key) {
-        const bool* keys = SDL_GetKeyboardState(NULL);
-        bool pressed = keys[key] && !prevKeys[key]; 
-        std::memcpy(prevKeys, keys, sizeof(prevKeys));
-        return pressed;
-    }
-
-    void freeze();
+    
     Entity *loadEntity(std::string id, std::string type, SDL_FPoint pos);
     void loadMap(std::string map);
     void render();
     void cleanUp();
 private:
-    bool prevKeys[SDL_SCANCODE_COUNT] = {0};
-
     void renderMap();
     void renderEntities();
     void renderPlayer();

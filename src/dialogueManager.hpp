@@ -15,7 +15,7 @@ public:
         }
     }
 
-    bool isActive() { return currDialogue && currDialogue->isActive(); }
+    bool isActive() { return currDialogue ? currDialogue->isActive() : false; }
     std::string getLine() { return currDialogue ? currDialogue->getLine() : ""; }
     int getCurrNode(){ return currDialogue ? currDialogue->getCurrNode() : 0; }
 

@@ -1,9 +1,4 @@
 #include "game.hpp"
-#include "entity/oldman.hpp"
-
-void freeze () {
-    
-}
 
 Entity *Game::loadEntity(std::string id, std::string type, SDL_FPoint pos) {
     if (type == "OldMan") {
@@ -110,15 +105,20 @@ void Game::renderMap() {
 void Game::renderEntities() {
     for (auto* e : currMap->entities) {
         if (!e->isActive()) continue;
-        
+
         float screenX = e->getX() - camera.x;
         float screenY = e->getY() - camera.y;
-        
+
         if (screenX + 64 > 0 && screenX < MAX_WIDTH && screenY + 64 > 0 && screenY < MAX_HEIGHT) {
             SDL_FRect dstrect = {screenX, screenY, 64, 64};
-            SDL_FRect srcrect = {0, 0, 16, 16};  // Or animation frame
+            SDL_FRect srcrect = {
+                static_cast<float>(e->anim.frame) * 16,
+                static_cast<float>(e->anim.row) * 16,
+                16, 16
+            };
             
-            SDL_RenderTexture(renderer, e->getTexture(), &srcrect, &dstrect);
+            SDL_Texture *t = IMG_LoadTexture(renderer, (e->anim.filepath).c_str());
+            SDL_RenderTexture(renderer, t, &srcrect, &dstrect);
         }
     }
 }
@@ -187,10 +187,7 @@ void Game::render() {
             renderMap();
             renderEntities();
             renderPlayer();
-
-            if (dialogueMgr.isActive()) {
-                renderDialogue();
-            }
+            if (dialogueMgr.isActive()) { renderDialogue(); }
             break;
     }
     SDL_RenderPresent(renderer);

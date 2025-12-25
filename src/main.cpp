@@ -32,18 +32,38 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
 SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
     auto* game = static_cast<Game*>(appstate);
 
-    switch(event->type) {
-        case SDL_EVENT_QUIT:
-            return SDL_APP_SUCCESS;
-        case SDL_EVENT_KEY_DOWN:
-            switch (event->key.key) {
-                case SDLK_RETURN:
-                    if (game->state == TITLE) {
-                        game->state = PLAY;
-                        game->loadMap("LakesideCave");
+    if (event->type == SDL_EVENT_QUIT) return SDL_APP_SUCCESS;
+    if (game->player->specialAnimPlaying) return SDL_APP_CONTINUE;
+
+    if (game->state == TITLE) {
+        if (event->type == SDL_EVENT_KEY_DOWN && event->key.scancode == SDL_SCANCODE_RETURN) {
+            game->state = PLAY;
+            game->loadMap("LakesideCave");
+        }
+        return SDL_APP_CONTINUE;
+    }
+
+    if (event->type == SDL_EVENT_KEY_DOWN) {
+        switch (event->key.scancode) {
+            case SDL_SCANCODE_RETURN:
+                // open inventory
+                break;
+            case SDL_SCANCODE_E:
+                if (game->dialogueMgr.isActive()) {
+                    game->dialogueMgr.next();
+                } else {
+                    Entity *e = game->player->interact(game->currMap);
+                    if (Character *chara = dynamic_cast<Character *>(e)) {
+                        chara->interact();
                     }
-                    break;
-            }
+                }
+                break;
+            case SDL_SCANCODE_Q:
+                if (!game->dialogueMgr.isActive()) {
+                    game->player->attack(game->currMap);
+                }
+                break;
+        }
     }
     return SDL_APP_CONTINUE;
 }
@@ -52,8 +72,8 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
     auto* game = static_cast<Game*>(appstate);
     float dt = getDeltaTime();
 
-    // Handle movement only if there is no dialogue
-    if (!game->dialogueMgr.isActive()) {
+    // Handle player actions that rely on button holding
+    if (!game->dialogueMgr.isActive() && !game->player->specialAnimPlaying) {
         const bool* keys = SDL_GetKeyboardState(NULL);
         if (keys[SDL_SCANCODE_LEFT]) {
             game->player->move(LEFT, dt, game->currMap);
@@ -67,21 +87,8 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
         }
     }
 
-    // TODO: Sprint Button?
-
-    if (game->isKeyPress(SDL_SCANCODE_E)) {
-        if (game->dialogueMgr.isActive()) {
-            game->dialogueMgr.next();
-        } else {
-            Entity *e = game->player->interact(game->currMap);
-            // TODO: change interaction depending if it is an item or character
-            if (Character *chara = dynamic_cast<Character *>(e)) {
-                chara->interact();
-            }
-        }
-    }
-
     // TODO: for all entities, update
+    // if (!game->frozen)
     game->player->update(dt);
     game->camera.x = game->player->getX() - MAX_WIDTH / 2.0f;
     game->camera.y = game->player->getY() - MAX_HEIGHT / 2.0f;
