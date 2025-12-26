@@ -37,6 +37,7 @@ public:
     void cleanUp();
 private:
     void renderMap();
+    void renderAttacks();
     void renderEntities();
     void renderPlayer();
     void renderDialogue();

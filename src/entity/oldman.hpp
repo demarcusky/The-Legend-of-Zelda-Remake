@@ -4,7 +4,7 @@
 
 class OldMan : public Character {
 public:
-    OldMan(Player &pl, std::string npcId, DialogueManager &d, SDL_Texture *t, SDL_FPoint p) : Character(pl, npcId, d, t, p) {
+    OldMan(Player &pl, std::string npcId, DialogueManager &d, SDL_FPoint p) : Character(pl, npcId, d, p) {
         anim = {false, 0, 0, 0, "../assets/characters/oldman.png"};
     }
 

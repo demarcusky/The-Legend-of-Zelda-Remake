@@ -64,13 +64,17 @@ Entity *Player::interact(Map *map) {
 // Handles attacking with a sword
 void Player::attack(Map *map) {
     if (std::find(inventory.begin(), inventory.end(), "sword") == inventory.end()) return;
-    // play sword attack animation
     startUseItemAnim();
-    // find entity that is touched by the frames
 
-    // if health == max_health then shoot sword beam
-
-
+    float attackX = getX();
+    float attackY = getY();
+    switch (facing) {
+        case UP:    attackY -= 48.0f; break;
+        case DOWN:  attackY += 48.0f; break;
+        case LEFT:  attackX -= 44.0f;  break;
+        case RIGHT: attackX += 44.0f;  break;
+    }
+    map->attacks.push_back(new Sword(this, SDL_FPoint{attackX / 64.0f, attackY / 64.0f}));
 }
 
 // TO DO: check equipped tool

@@ -2,7 +2,7 @@
 
 #include <SDL3/SDL_main.h>
 #include <SDL3_ttf/SDL_ttf.h>
-#include <time.hpp>
+#include <utils.hpp>
 #include "game.hpp"
 
 SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
@@ -25,7 +25,6 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
     game->player = new Player{};
 
     SDL_SetRenderLogicalPresentation(game->renderer, MAX_WIDTH, MAX_HEIGHT, SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
-
     return SDL_APP_CONTINUE;
 }
 
@@ -75,23 +74,21 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
     // Handle player actions that rely on button holding
     if (!game->dialogueMgr.isActive() && !game->player->specialAnimPlaying) {
         const bool* keys = SDL_GetKeyboardState(NULL);
-        if (keys[SDL_SCANCODE_LEFT]) {
-            game->player->move(LEFT, dt, game->currMap);
-        } else if (keys[SDL_SCANCODE_RIGHT]) {
-            game->player->move(RIGHT, dt, game->currMap);
-        }
-        if (keys[SDL_SCANCODE_UP]) {
-            game->player->move(UP, dt, game->currMap);
-        } else if (keys[SDL_SCANCODE_DOWN]) {
-            game->player->move(DOWN, dt, game->currMap);
-        }
+        if (keys[SDL_SCANCODE_LEFT]) game->player->move(LEFT, dt, game->currMap);
+        if (keys[SDL_SCANCODE_RIGHT]) game->player->move(RIGHT, dt, game->currMap);
+        if (keys[SDL_SCANCODE_UP]) game->player->move(UP, dt, game->currMap);
+        if (keys[SDL_SCANCODE_DOWN]) game->player->move(DOWN, dt, game->currMap);
     }
-
     // TODO: for all entities, update
     // if (!game->frozen)
-    game->player->update(dt);
-    game->camera.x = game->player->getX() - MAX_WIDTH / 2.0f;
-    game->camera.y = game->player->getY() - MAX_HEIGHT / 2.0f;
+    if (game->state == PLAY) {
+        for (Entity *attack : game->currMap->attacks) {
+            attack->update(dt);
+        }
+        game->player->update(dt);
+        game->camera.x = game->player->getX() - MAX_WIDTH / 2.0f;
+        game->camera.y = game->player->getY() - MAX_HEIGHT / 2.0f;
+    }
     game->render();
     return SDL_APP_CONTINUE;
 }

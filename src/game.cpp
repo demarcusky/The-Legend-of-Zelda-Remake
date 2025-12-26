@@ -2,7 +2,7 @@
 
 Entity *Game::loadEntity(std::string id, std::string type, SDL_FPoint pos) {
     if (type == "OldMan") {
-        return new OldMan(*player, id, dialogueMgr, IMG_LoadTexture(renderer, "../assets/characters/oldman.png"), pos);
+        return new OldMan(*player, id, dialogueMgr, pos);
     }
     return nullptr;
     // TODO: ADD MORE
@@ -102,13 +102,36 @@ void Game::renderMap() {
     }
 }
 
+void Game::renderAttacks() {
+    for (auto a: currMap->attacks) {
+        if (!a->isActive()) continue;
+
+        float screenX = a->getX() - camera.x;
+        float screenY = a->getY() - camera.y;
+        
+        if (screenX + 64 > 0 && screenX < MAX_WIDTH && screenY + 64 > 0 && screenY < MAX_HEIGHT) {
+            SDL_FRect dstrect = {screenX, screenY, 64, 64};
+            SDL_FRect srcrect = {
+                static_cast<float>(a->anim.frame) * 16,
+                static_cast<float>(a->anim.row) * 16,
+                16, 16
+            };
+
+            SDL_Texture *t = IMG_LoadTexture(renderer, (a->anim.filepath).c_str());
+            SDL_RenderTexture(renderer, t, &srcrect, &dstrect);
+            SDL_DestroyTexture(t);
+        }
+    }
+    currMap->refreshAttacks();
+}
+
 void Game::renderEntities() {
     for (auto* e : currMap->entities) {
         if (!e->isActive()) continue;
-
+        
         float screenX = e->getX() - camera.x;
         float screenY = e->getY() - camera.y;
-
+        
         if (screenX + 64 > 0 && screenX < MAX_WIDTH && screenY + 64 > 0 && screenY < MAX_HEIGHT) {
             SDL_FRect dstrect = {screenX, screenY, 64, 64};
             SDL_FRect srcrect = {
@@ -119,6 +142,7 @@ void Game::renderEntities() {
             
             SDL_Texture *t = IMG_LoadTexture(renderer, (e->anim.filepath).c_str());
             SDL_RenderTexture(renderer, t, &srcrect, &dstrect);
+            SDL_DestroyTexture(t);
         }
     }
 }
@@ -141,6 +165,7 @@ void Game::renderPlayer() {
 
     SDL_Texture *t = IMG_LoadTexture(renderer, (player->anim.filepath).c_str());
     SDL_RenderTexture(renderer, t, &srcrect, &dstrect);
+    SDL_DestroyTexture(t);
 }
 
 void Game::renderDialogue() {
@@ -185,6 +210,7 @@ void Game::render() {
             break;
         case PLAY:
             renderMap();
+            renderAttacks();
             renderEntities();
             renderPlayer();
             if (dialogueMgr.isActive()) { renderDialogue(); }

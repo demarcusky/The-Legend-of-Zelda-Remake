@@ -3,10 +3,11 @@
 #include <SDL3/SDL_rect.h>
 #include <string>
 #include <cmath>
-#include <time.hpp>
+#include <utils.hpp>
 #include <anim.hpp>
 #include "entity/character.hpp"
 #include "entity/entity.hpp"
+#include "entity/sword.hpp"
 #include "map.hpp"
 
 struct Player {

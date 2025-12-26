@@ -11,21 +11,19 @@ class Entity {
 public:
     AnimState anim;
 
-    Entity(SDL_Texture* t, SDL_FPoint p) : tex(t) {
+    Entity(SDL_FPoint p) {
         pos.x = p.x * 64;
         pos.y = p.y * 64;
     }
-
-    virtual ~Entity() { SDL_DestroyTexture(tex); };
 
     virtual void update(float dt) = 0;
 
     float getX() { return pos.x; }
     float getY() { return pos.y; }
-    SDL_Texture *getTexture() { return tex; }
+    Direction getDirection() { return facing; }
     bool isActive() { return active; }
 protected:
     SDL_FPoint pos;
-    SDL_Texture* tex;
+    Direction facing = DOWN;
     bool active = true;
 };

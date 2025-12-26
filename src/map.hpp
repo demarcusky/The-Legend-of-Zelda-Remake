@@ -4,7 +4,7 @@
 #include <vector>
 #include <unordered_map>
 #include <cmath>
-#include <time.hpp>
+#include <utils.hpp>
 #include "entity/entity.hpp"
 
 // Use bitfield for memory efficiency
@@ -26,6 +26,7 @@ struct Map {
     int width;
     int height;
     std::vector<Entity*> entities;
+    std::vector<Entity *> attacks{};
     std::unordered_map<uint64_t, Entity *> entityMap;
 
     uint64_t generatePosKey(float x, float y) {
@@ -45,10 +46,24 @@ struct Map {
         return dataMap[ty][tx];
     }
 
+    void refreshAttacks() {
+        for (auto it = attacks.begin(); it != attacks.end(); ) {
+            if (!(*it)->isActive()) {
+                delete *it;
+                it = attacks.erase(it);
+            } else {
+                ++it;
+            }
+        }
+    }
+
     void cleanUp() {
         SDL_DestroyTexture(tex);
         for (Entity* e : entities) {
             delete e; 
+        }
+        for (Entity* a : attacks) {
+            delete a; 
         }
     }
 };

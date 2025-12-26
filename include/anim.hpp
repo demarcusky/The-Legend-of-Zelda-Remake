@@ -2,6 +2,7 @@
 
 #include <SDL3_image/SDL_image.h>
 #include <unordered_map>
+#include <string>
 
 struct AnimState {
     bool isAnimating;
