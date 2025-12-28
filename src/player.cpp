@@ -8,10 +8,11 @@ void Player::move(Direction dir, float dt, Map *map) {
     facing = dir;
     // start animation if not already walking
     if (!anim.isAnimating) {
-        startWalkAnim(dir);
+        startWalkAnim();
     }
-    
+
     SDL_FPoint newPos = { getX(), getY() };
+
     float probe = 42.0f / 2;
     SDL_FPoint probeOffset = {0, 0};
     switch (dir) {
@@ -27,11 +28,11 @@ void Player::move(Direction dir, float dt, Map *map) {
         {pos.x + probeOffset.x - probe/2, pos.y + probeOffset.y + probe/2},
         {pos.x + probeOffset.x + probe/2, pos.y + probeOffset.y + probe/2}
     };
-    
+
     for (auto& corner : corners) {
         if (map->getEntityAt(corner) != nullptr) return;
         Tile t = map->getTileData(corner);
-        if (t.solid || t.bombable || t.burnable) return;
+        if (t.solid || t.bombable || t.burnable || t.water || t.lava) return;
     }
 
     pos = newPos;
@@ -88,7 +89,16 @@ void Player::damage(float dmg) {
 }
 
 void Player::update(float dt) {
-    if (!anim.isAnimating) { specialAnimPlaying = false; }
+    if (!anim.isAnimating) {
+        specialAnimPlaying = false;
+        anim = {false, 0, 0, 0, "../assets/characters/player/Walk.png", 16, 16};
+        switch (facing) {
+            case UP:    anim.row = 3; break;
+            case DOWN:  anim.row = 0; break;
+            case LEFT:  anim.row = 2; break;
+            case RIGHT: anim.row = 1; break;
+        }
+    }
     anim.step(dt);
 }
 
@@ -99,7 +109,7 @@ void Player::getItem(std::string item) {
     }
 }
 
-void Player::startWalkAnim(Direction dir) {
+void Player::startWalkAnim() {
     anim.isAnimating = true;
     switch (facing) {
         case UP:    anim.row = 3; break;
@@ -110,17 +120,21 @@ void Player::startWalkAnim(Direction dir) {
     anim.frame = 0;
     anim.totalFrames = 2;
     anim.filepath = "../assets/characters/player/Walk.png";
+    anim.width = 16;
+    anim.height = 16;
     anim.fTimes = {{0, 0.1f}, {1, 0.1f}};
 }
 
 void Player::startGetItemAnim() {
     specialAnimPlaying = true;
     anim.isAnimating = true;
-    // change row depending if heart container is found
+    // change row and frame depending on item found
     anim.row = 0;
     anim.frame = 0;
     anim.totalFrames = 1;
     anim.filepath = "../assets/characters/player/ItemGet.png";
+    anim.width = 16;
+    anim.height = 32;
     anim.fTimes = {{0, 1.0f}};
 }
 
@@ -134,7 +148,9 @@ void Player::startUseItemAnim() {
         case RIGHT: anim.row = 1; break;
     }
     anim.frame = 0;
-    anim.totalFrames = 3;
+    anim.totalFrames = 2;
     anim.filepath = "../assets/characters/player/ItemUse.png";
-    anim.fTimes = {{0, 0.5f}, {1, 0.1f}, {2, 0.1f}};
+    anim.width = 16;
+    anim.height = 16;
+    anim.fTimes = {{0, 0.1f}, {1, 0.5f}};
 }

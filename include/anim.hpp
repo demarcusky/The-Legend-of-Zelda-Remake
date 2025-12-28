@@ -11,6 +11,8 @@ struct AnimState {
     int frame;
     int totalFrames;
     std::string filepath;
+    float width;
+    float height;
     
     std::unordered_map<int, float> fTimes;
     float timer = 0.0f;
@@ -24,7 +26,7 @@ struct AnimState {
                 frame = (frame + 1);
                 if (frame >= totalFrames) {
                     isAnimating = false;
-                    frame = totalFrames - 1;
+                    frame = 0;
                 }
             }
         }

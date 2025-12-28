@@ -9,6 +9,7 @@
 #include "player.hpp"
 #include "entity/entity.hpp"
 #include "entity/oldman.hpp"
+#include "entity/Lynel.hpp"
 
 #define MAX_WIDTH 1024
 #define MAX_HEIGHT 704
@@ -37,8 +38,8 @@ public:
     void cleanUp();
 private:
     void renderMap();
-    void renderAttacks();
     void renderEntities();
+    void renderAttacks();
     void renderPlayer();
     void renderDialogue();
 };

@@ -9,14 +9,14 @@
 
 // Use bitfield for memory efficiency
 struct Tile {
-    uint8_t solid       : 1;  // blocks movement
+    uint8_t solid       : 1;
     uint8_t water       : 1;  // Slows player, arm swim
     uint8_t lava        : 1;  // Damage over time
-    uint8_t warp        : 1;  // Ladder/Staircase/warp
+    uint8_t warp        : 1; 
     uint8_t damage      : 1;  // Spikes, traps
     uint8_t pushable    : 1;  // Movable block
     uint8_t bombable    : 1;  // Secret passage
-    uint8_t burnable    : 1;  // Bush/tree (candle)
+    uint8_t burnable    : 1;  // Bush/tree (candle) // TODO
 };
 
 struct Map {

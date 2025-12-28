@@ -12,7 +12,7 @@
 
 struct Player {
 public:
-    AnimState anim{false, 0, 0, 0, "../assets/characters/player/Walk.png"};
+    AnimState anim{false, 0, 0, 0, "../assets/characters/player/Walk.png", 16, 16};
     bool specialAnimPlaying = false;
 
     void move(Direction dir, float dt, Map *map);
@@ -38,7 +38,7 @@ private:
     float magic = 0.0f;
     int money = 0;
 
-    void startWalkAnim(Direction dir);
+    void startWalkAnim();
     void startGetItemAnim();
     void startUseItemAnim();
 };

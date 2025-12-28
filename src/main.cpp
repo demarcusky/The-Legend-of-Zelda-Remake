@@ -79,9 +79,11 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
         if (keys[SDL_SCANCODE_UP]) game->player->move(UP, dt, game->currMap);
         if (keys[SDL_SCANCODE_DOWN]) game->player->move(DOWN, dt, game->currMap);
     }
-    // TODO: for all entities, update
-    // if (!game->frozen)
+
     if (game->state == PLAY) {
+        for (Entity *entity : game->currMap->entities) {
+            entity->update(dt);
+        }
         for (Entity *attack : game->currMap->attacks) {
             attack->update(dt);
         }

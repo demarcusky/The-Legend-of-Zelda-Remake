@@ -3,6 +3,8 @@
 Entity *Game::loadEntity(std::string id, std::string type, SDL_FPoint pos) {
     if (type == "OldMan") {
         return new OldMan(*player, id, dialogueMgr, pos);
+    } else if (type == "Lynel") {
+        return new Lynel(*player, pos, currMap);
     }
     return nullptr;
     // TODO: ADD MORE
@@ -133,13 +135,14 @@ void Game::renderEntities() {
         float screenY = e->getY() - camera.y;
         
         if (screenX + 64 > 0 && screenX < MAX_WIDTH && screenY + 64 > 0 && screenY < MAX_HEIGHT) {
-            SDL_FRect dstrect = {screenX, screenY, 64, 64};
+            SDL_FRect dstrect = {screenX, screenY, e->anim.width * 4, e->anim.height * 4};
             SDL_FRect srcrect = {
-                static_cast<float>(e->anim.frame) * 16,
-                static_cast<float>(e->anim.row) * 16,
-                16, 16
+                static_cast<float>(e->anim.frame) * e->anim.width,
+                static_cast<float>(e->anim.row) * e->anim.height,
+                e->anim.width,
+                e->anim.height
             };
-            
+
             SDL_Texture *t = IMG_LoadTexture(renderer, (e->anim.filepath).c_str());
             SDL_RenderTexture(renderer, t, &srcrect, &dstrect);
             SDL_DestroyTexture(t);
@@ -152,16 +155,23 @@ void Game::renderPlayer() {
     float screenY = player->getY() - camera.y;
 
     SDL_FRect srcrect = {
-        static_cast<float>(player->anim.frame) * 16,
-        static_cast<float>(player->anim.row) * 16,
-        16, 16
+        static_cast<float>(player->anim.frame) * player->anim.width,
+        static_cast<float>(player->anim.row) * player->anim.height,
+        player->anim.width, player->anim.height
     };
 
-    SDL_FRect dstrect = {
-        screenX,
-        screenY,
-        64, 64
-    };
+    SDL_FRect dstrect;
+    if (player->anim.height == 16) {
+        dstrect.x = screenX;
+        dstrect.y = screenY;
+        dstrect.w = player->anim.width  * 4;
+        dstrect.h = player->anim.height * 4;
+    } else if (player->anim.height == 32) {
+        dstrect.x = screenX;
+        dstrect.y = screenY - 64;
+        dstrect.w = player->anim.width  * 4;
+        dstrect.h = player->anim.height * 4;
+    }
 
     SDL_Texture *t = IMG_LoadTexture(renderer, (player->anim.filepath).c_str());
     SDL_RenderTexture(renderer, t, &srcrect, &dstrect);

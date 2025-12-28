@@ -13,10 +13,6 @@ inline float getDeltaTime() {
     return dt;
 }
 
-inline float lerp(float a, float b, float t) {
-    return a + (b - a) * t;
-}
-
 inline SDL_FPoint normalise(SDL_FPoint v) {
     float lenSq = v.x * v.x + v.y * v.y;
     if (lenSq == 0.0f) return SDL_FPoint{0.0f, 0.0f};

@@ -6,15 +6,11 @@ class OldMan : public Character {
 public:
     OldMan(Player &pl, std::string npcId, DialogueManager &d, SDL_FPoint p) : Character(pl, npcId, d, p) {
         anim = {false, 0, 0, 0, "../assets/characters/oldman.png"};
+        anim.width = 16;
+        anim.height = 16;
     }
 
-    void update(float dt) override {
-        // subtract player pos and character pos
-
-        // get closest direction of player
-        // if (isAggro) use();
-        return;
-    }
+    void update(float dt) override {}
 
     void interact() override {
         switch (player.getDirection()) {
