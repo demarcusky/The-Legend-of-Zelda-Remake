@@ -52,13 +52,13 @@ public:
             if (!anim.isAnimating) {
                 startWalkAnim();
             }
-            
+
             float directionX = dX / dist;
             float directionY = dY / dist;
 
             float newPosX = pos.x + directionX * moveDist;
             float newPosY = pos.y + directionY * moveDist;
-            
+
             auto it = map->entityMap.find(map->generatePosKey(pos.x, pos.y));
             Entity *e = it->second;
             map->entityMap.erase(it);
